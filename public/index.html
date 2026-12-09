@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen - Check before you trade</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="nav">
+  <a class="brand" href="index.html">Lumen</a>
+  <div class="links">
+    <a class="active" href="index.html">Home</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="assistant.html">Assistant</a>
+    <a href="account.html">Account</a>
+  </div>
+</nav>
+
+<main class="page">
+  <section class="hero">
+    <div class="orb a"></div><div class="orb b"></div>
+    <h1>Check the chart, the risk and your mind before you trade</h1>
+    <p>Lumen reads candles and indicators, scores the risk, and warns you about FOMO and panic. Answers in English and Roman Urdu.</p>
+    <p>Trade se pehle chart, risk aur apni soch ko Lumeno.</p>
+    <div class="cta">
+      <a class="btn-primary" href="dashboard.html">Open Dashboard</a>
+      <a class="btn-ghost" href="assistant.html">Ask Lumen</a>
+    </div>
+  </section>
+
+  <section class="coins">
+    <div class="coin" data-symbol="BTCUSDT"><div class="name">Bitcoin / BTC</div><div class="price">...</div><div class="chg">loading</div></div>
+    <div class="coin" data-symbol="ETHUSDT"><div class="name">Ethereum / ETH</div><div class="price">...</div><div class="chg">loading</div></div>
+    <div class="coin" data-symbol="SOLUSDT"><div class="name">Solana / SOL</div><div class="price">...</div><div class="chg">loading</div></div>
+    <div class="coin" data-symbol="BNBUSDT"><div class="name">BNB</div><div class="price">...</div><div class="chg">loading</div></div>
+  </section>
+  <div id="priceNote" class="small" style="text-align:center;"></div>
+
+  <section class="features">
+    <div class="feature"><h3>Chart and Patterns</h3><p>Live candlestick chart with Doji, Hammer, Engulfing labels, EMA and Bollinger lines.<br>Live chart aur candle patterns.</p></div>
+    <div class="feature"><h3>Risk Meter</h3><p>A 0 to 100 risk score from 5 simple rules, explained in plain words.<br>0 se 100 ka risk score, aasan alfaaz mein.</p></div>
+    <div class="feature"><h3>Mind Check</h3><p>Write what you are thinking. Lumen warns you about FOMO, revenge trading, panic and overconfidence.<br>Apni soch likho, Lumen jazbaati trading se khabardar karega.</p></div>
+  </section>
+</main>
+
+<div class="footer">Not financial advice. Lumen does not place trades. / Ye financial advice nahi hai. Lumen trade nahi karta.</div>
+
+<script>
+  const fmt = n => n >= 1000 ? n.toLocaleString("en-US", { maximumFractionDigits: 2 }) : n.toFixed(2);
+
+  async function loadPrices() {
+    try {
+      const res = await fetch("/api/prices");
+      if (!res.ok) throw new Error("no prices");
+      const data = await res.json();
+      data.forEach(d => {
+        const el = document.querySelector(`[data-symbol="${d.symbol}"]`);
+        if (!el) return;
+        el.querySelector(".price").textContent = "$" + fmt(d.price);
+        const ch = el.querySelector(".chg");
+        ch.textContent = (d.change >= 0 ? "+" : "") + d.change.toFixed(2) + "% (24h)";
+        ch.className = "chg " + (d.change >= 0 ? "up" : "down");
+      });
+      document.getElementById("priceNote").textContent = "";
+    } catch (e) {
+      document.getElementById("priceNote").textContent =
+        "Live prices unavailable right now / Abhi live price nahi mil rahi";
+    }
+  }
+  loadPrices();
+  setInterval(loadPrices, 30000);
+</script>
+</body>
+</html>

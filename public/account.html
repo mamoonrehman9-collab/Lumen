@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen - Account</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+</head>
+<body>
+<nav class="nav">
+  <a class="brand" href="index.html">Lumen</a>
+  <div class="links">
+    <a href="index.html">Home</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="assistant.html">Assistant</a>
+    <a class="active" href="account.html" id="navAccount">Account</a>
+  </div>
+</nav>
+
+<main class="page">
+  <div id="authBox" class="auth card glow">
+    <div class="tabs">
+      <button id="tabSignup" class="on">Sign up</button>
+      <button id="tabLogin">Login</button>
+    </div>
+    <h3 id="formTitle">Create your account</h3>
+
+    <div id="nameRow">
+      <label for="name">Name</label>
+      <input id="name" type="text" placeholder="Your name">
+    </div>
+    <label for="email">Email</label>
+    <input id="email" type="email" placeholder="you@example.com">
+    <label for="password">Password</label>
+    <input id="password" type="password" placeholder="At least 8 characters">
+
+    <button id="submitBtn" class="btn-primary">Create account</button>
+    <div id="msg" class="small" style="margin-top:12px;"></div>
+  </div>
+
+  <div id="profileBox" class="auth card glow" style="display:none;">
+    <h3 id="welcome">Welcome</h3>
+    <div class="muted" id="profileEmail"></div>
+    <div class="small" style="margin:10px 0;">You are logged in.</div>
+    <a class="btn-primary" href="dashboard.html" style="display:block;text-align:center;">Open Dashboard</a>
+    <button id="logoutBtn" style="width:100%;margin-top:12px;">Logout</button>
+  </div>
+</main>
+
+<div class="footer">Not financial advice.</div>
+
+<script>
+  const SUPABASE_URL = "https://hosbbvtcwqdqlgjbyhpj.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_WJ2cQ06omTR0K_c1YUsNRQ_myFH4bjq";
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  const $ = id => document.getElementById(id);
+  let mode = "signup";
+
+  function msg(t, bad) {
+    $("msg").textContent = t;
+    $("msg").style.color = bad ? "#ff5b6e" : "#26d98b";
+  }
+
+  function setMode(m) {
+    mode = m;
+    const signup = m === "signup";
+    $("tabSignup").classList.toggle("on", signup);
+    $("tabLogin").classList.toggle("on", !signup);
+    $("nameRow").style.display = signup ? "block" : "none";
+    $("formTitle").textContent = signup ? "Create your account" : "Welcome back";
+    $("submitBtn").textContent = signup ? "Create account" : "Login";
+    $("msg").textContent = "";
+  }
+  $("tabSignup").addEventListener("click", () => setMode("signup"));
+  $("tabLogin").addEventListener("click", () => setMode("login"));
+
+  function showUser(user) {
+    if (user) {
+      const name = (user.user_metadata && user.user_metadata.name) || user.email.split("@")[0];
+      $("authBox").style.display = "none";
+      $("profileBox").style.display = "block";
+      $("welcome").textContent = "Welcome, " + name;
+      $("profileEmail").textContent = user.email;
+    } else {
+      $("authBox").style.display = "block";
+      $("profileBox").style.display = "none";
+    }
+  }
+
+  $("submitBtn").addEventListener("click", async () => {
+    const email = $("email").value.trim();
+    const password = $("password").value;
+    if (!email || password.length < 8) {
+      msg("Enter an email and a password of at least 8 characters.", true);
+      return;
+    }
+    msg("Please wait...", false);
+    try {
+      let res;
+      if (mode === "signup") {
+        res = await sb.auth.signUp({ email, password, options: { data: { name: $("name").value.trim() } } });
+      } else {
+        res = await sb.auth.signInWithPassword({ email, password });
+      }
+      if (res.error) throw res.error;
+      if (mode === "signup" && !res.data.session) {
+        msg("Account created. Check your email to confirm, then login.", false);
+        return;
+      }
+      showUser(res.data.user);
+    } catch (e) {
+      msg("Problem: " + e.message, true);
+    }
+  });
+
+  $("logoutBtn").addEventListener("click", async () => {
+    await sb.auth.signOut();
+    showUser(null);
+  });
+
+  sb.auth.getSession().then(r => showUser(r.data.session ? r.data.session.user : null));
+</script>
+</body>
+</html>

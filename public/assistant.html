@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumen - Assistant</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="nav">
+  <a class="brand" href="index.html">Lumen</a>
+  <div class="links">
+    <a href="index.html">Home</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a class="active" href="assistant.html">Assistant</a>
+    <a href="account.html">Account</a>
+  </div>
+</nav>
+
+<main class="page">
+  <h2 class="page-title">Assistant</h2>
+  <div class="toolbar">
+    <select id="lang">
+      <option value="both">English + Roman Urdu</option>
+      <option value="en">English</option>
+      <option value="ur">Roman Urdu</option>
+    </select>
+    <span class="muted">Default coin / timeframe for questions:</span>
+    <select id="symbol">
+      <option>BTCUSDT</option><option>ETHUSDT</option><option>SOLUSDT</option><option>BNBUSDT</option>
+    </select>
+    <select id="interval">
+      <option>1m</option><option>15m</option><option selected>1h</option><option>4h</option><option>1d</option>
+    </select>
+  </div>
+
+  <div class="card glow">
+    <h3>Ask Lumen (English or Roman Urdu)</h3>
+    <div class="toolbar" style="flex-wrap:nowrap;">
+      <input id="askInput" style="flex:1;" placeholder="e.g. btc ka risk kya hai / what is the risk of btc">
+      <button id="askBtn">Ask</button>
+    </div>
+    <div id="askOut"></div>
+  </div>
+
+  <div class="card glow">
+    <h3>Mind Check (before you trade) / Trade se pehle apni soch jaanchein</h3>
+    <div class="muted" style="margin-bottom:8px;">Write what you are thinking right now, in English or Roman Urdu. / Jo abhi soch rahe ho wo English ya Roman Urdu mein likho.</div>
+    <div class="toolbar" style="flex-wrap:nowrap;">
+      <input id="mindInput" style="flex:1;" placeholder="e.g. everyone is earning, i should buy too / sab kama rahe hain main bhi buy karun">
+      <button id="mindBtn">Check</button>
+    </div>
+    <div id="mindOut"></div>
+  </div>
+
+  <div class="small" style="margin-top:20px;">Not financial advice. / Ye financial advice nahi hai.</div>
+</main>
+
+<script>
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  let lastAsk = null, lastMind = null;
+
+  const langSel = document.getElementById("lang");
+  try { langSel.value = localStorage.getItem("Lumen_lang") || "both"; } catch (e) {}
+
+  function tx(o) {
+    const lang = langSel.value;
+    if (lang === "en") return esc(o.en);
+    if (lang === "ur") return esc(o.ur);
+    return esc(o.en) + `<br><span style="color:#8b93ad;">${esc(o.ur)}</span>`;
+  }
+
+  function renderAsk() {
+    if (!lastAsk) return;
+    const a = lastAsk;
+    document.getElementById("askOut").innerHTML = `
+      <div style="margin-top:12px;">
+        <div class="small" style="margin-bottom:6px;">
+          Intent: ${esc(a.intent)} | Confidence: ${(a.confidence * 100).toFixed(0)}% | ${esc(a.symbol)} ${esc(a.interval)}
+        </div>
+        <ul style="padding-left:20px;color:#b8bfd6;font-size:14px;line-height:1.6;margin:0;">
+          ${a.lines.map(l => `<li style="margin-bottom:6px;">${tx(l)}</li>`).join("")}
+        </ul>
+        <div class="small" style="margin-top:8px;">${tx(a.disclaimer)}</div>
+      </div>`;
+  }
+
+  function renderMind() {
+    if (!lastMind) return;
+    const m = lastMind;
+    const colors = { fomo: "#ffd166", revenge: "#ff5b6e", panic: "#ff5b6e", overconfidence: "#ffd166", calm: "#26d98b", unclear: "#8b93ad" };
+    const c = colors[m.label] || "#8b93ad";
+    document.getElementById("mindOut").innerHTML = `
+      <div style="margin-top:12px;border-left:4px solid ${c};padding-left:14px;">
+        <div style="color:${c};font-weight:bold;margin-bottom:6px;">${tx(m.title)}</div>
+        <div class="small" style="margin-bottom:6px;">Confidence / Yaqeen: ${(m.confidence * 100).toFixed(0)}%</div>
+        <div style="margin-bottom:8px;">${tx(m.message)}</div>
+        <ul style="padding-left:20px;color:#b8bfd6;font-size:14px;line-height:1.6;margin:0;">
+          ${m.tips.map(tip => `<li style="margin-bottom:6px;">${tx(tip)}</li>`).join("")}
+        </ul>
+        <div class="small" style="margin-top:8px;">${tx(m.disclaimer)}</div>
+      </div>`;
+  }
+
+  langSel.addEventListener("change", () => {
+    try { localStorage.setItem("Lumen_lang", langSel.value); } catch (e) {}
+    renderAsk(); renderMind();
+  });
+
+  async function askLumen() {
+    const q = document.getElementById("askInput").value.trim();
+    const out = document.getElementById("askOut");
+    if (!q) return;
+    out.textContent = "Thinking... / Soch raha hun...";
+    try {
+      const sym = document.getElementById("symbol").value;
+      const itv = document.getElementById("interval").value;
+      const res = await fetch(`/api/ask?q=${encodeURIComponent(q)}&symbol=${sym}&interval=${itv}`);
+      if (!res.ok) throw new Error("Server error / Server mein masla");
+      lastAsk = await res.json();
+      renderAsk();
+    } catch (e) {
+      out.textContent = "Problem / Masla: " + e.message;
+    }
+  }
+
+  async function checkMind() {
+    const text = document.getElementById("mindInput").value.trim();
+    const out = document.getElementById("mindOut");
+    if (!text) return;
+    out.textContent = "Thinking... / Soch raha hun...";
+    try {
+      const res = await fetch(`/api/emotion?text=${encodeURIComponent(text)}`);
+      if (!res.ok) throw new Error("Server error / Server mein masla");
+      lastMind = await res.json();
+      renderMind();
+    } catch (e) {
+      out.textContent = "Problem / Masla: " + e.message;
+    }
+  }
+
+  document.getElementById("askBtn").addEventListener("click", askLumen);
+  document.getElementById("askInput").addEventListener("keydown", e => { if (e.key === "Enter") askLumen(); });
+  document.getElementById("mindBtn").addEventListener("click", checkMind);
+  document.getElementById("mindInput").addEventListener("keydown", e => { if (e.key === "Enter") checkMind(); });
+</script>
+</body>
+</html>
