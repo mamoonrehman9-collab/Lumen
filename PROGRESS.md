@@ -190,3 +190,9 @@
 - Only the public publishable key is in the frontend; the secret key is never used
 - Dashboard and Assistant stay open to everyone; login does not protect anything yet
 - Free Supabase plan limits how many emails can be sent
+
+## Live link
+- Live site: https://lumen-liart.vercel.app
+- GitHub: https://github.com/mamoonrehman9-collab/Lumen
+- [x] Supabase Site URL and Redirect URLs set to the Vercel link
+- [ ] Next: backtesting and accuracy results for the report
