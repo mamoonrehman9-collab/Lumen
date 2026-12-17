@@ -196,3 +196,12 @@
 - GitHub: https://github.com/mamoonrehman9-collab/Lumen
 - [x] Supabase Site URL and Redirect URLs set to the Vercel link
 - [ ] Next: backtesting and accuracy results for the report
+
+## Backtesting final results
+- [x] Baseline (any candle, BTCUSDT 1h, 2999 candles, 2026-08-15 to 2026-12-17): price higher after 1/3/6 candles = 48.7% / 49.3% / 49.5%
+- [x] Bullish Engulfing n=313: hit 41.5% / 49.2% / 47.3%. Bearish Engulfing n=285: 52.6% / 51.2% / 45.6%
+- [x] Bearish hit rate means price went down, so its baseline is about 51%
+- [x] Conclusion: no pattern clearly beat the baseline; Bullish Engulfing and Shooting Star were worse than baseline at 1 candle. Patterns are hints, not signals
+- [x] Risk Meter tracks volatility (Low 0.669%, Medium 1.074%, High 1.744%), not direction
+- Caveat: many patterns and horizons were tested, so some differences can be luck. Raw results are saved in backtest_results.txt
+- [ ] Next: Word report and PPT

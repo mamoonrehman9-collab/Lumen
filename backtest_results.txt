@@ -1,0 +1,28 @@
+﻿Data: BTCUSDT 1h, 2999 candles, 2026-08-15 00:00:00 to 2026-12-17 22:00:00
+
+BASELINE (any candle): price higher after h candles
+  1c: 48.7% | 3c: 49.3% | 6c: 49.5%
+
+PATTERNS (hit = price moved in the pattern's direction; Doji compared with 'up')
+  Bearish Engulfing (bearish), n=285
+     1c: hit 52.6%, avg -0.049% | 3c: hit 51.2%, avg -0.049% | 6c: hit 45.6%, avg +0.005%
+  Bullish Engulfing (bullish), n=313
+     1c: hit 41.5%, avg -0.038% | 3c: hit 49.2%, avg -0.076% | 6c: hit 47.3%, avg -0.121%
+  Doji (neutral), n=333
+     1c: hit 45.3%, avg -0.027% | 3c: hit 44.1%, avg -0.122% | 6c: hit 47.4%, avg -0.119%
+  Hammer (bullish), n=74
+     1c: hit 54.1%, avg +0.054% | 3c: hit 45.9%, avg -0.044% | 6c: hit 43.2%, avg -0.226%
+  Shooting Star (bearish), n=74
+     1c: hit 39.2%, avg +0.038% | 3c: hit 50.0%, avg +0.042% | 6c: hit 50.0%, avg -0.055%
+  ...risk progress 500/2999
+  ...risk progress 1000/2999
+  ...risk progress 1500/2999
+  ...risk progress 2000/2999
+  ...risk progress 2500/2999
+
+RISK METER vs size of the move in the next 6 candles (absolute %)
+  Overall average move: 0.871%
+  Low: n=1638, average move 0.669%
+  Medium: n=1192, average move 1.074%
+  High: n=103, average move 1.744%
+  Correlation (risk score vs move): 0.249
