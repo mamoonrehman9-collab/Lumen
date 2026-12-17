@@ -86,5 +86,7 @@ def emotion(text: str):
     return check_mind(text)
 
 
-# Ye sab se aakhir mein rahe: public folder ke pages (index.html, dashboard.html, style.css...)
-app.mount("/", StaticFiles(directory=PUBLIC_DIR, html=True), name="public")
+# Local par public folder ke pages serve hote hain. Vercel par ye folder function mein
+# nahi hota (Vercel khud serve karta hai), isliye wahan mount skip hota hai.
+if PUBLIC_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=PUBLIC_DIR, html=True), name="public")
