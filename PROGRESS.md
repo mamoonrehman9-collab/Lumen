@@ -214,3 +214,14 @@
 - [x] Risk Meter tracks volatility (Low 0.669%, Medium 1.074%, High 1.744%), not direction
 - Caveat: many patterns and horizons were tested, so some differences can be luck. Raw results are saved in backtest_results.txt
 - [ ] Next: Word report and PPT (optional backend work: trend check for patterns, position size calculator)
+
+## Product and business decisions (for the course project)
+- [x] Name: Lumen. Tagline: Check before you trade.
+- [x] Problem: beginner crypto traders in Pakistan decide on FOMO and panic, do not understand chart and risk, and most tools are English-only
+- [x] Target audience: beginner retail crypto traders aged 18 to 35 (students, new traders); secondary: trading academies and Telegram/WhatsApp learning communities
+- [x] Pricing (illustrative): Free PKR 0 (4 coins, chart, Risk Meter, limited questions); Pro PKR 999/month (more coins, unlimited assistant, Mind Check history); Educator PKR 4,999/month (academies, many students)
+- [x] Revenue model: freemium subscription (SaaS)
+- [x] Competitive advantage: English + Roman Urdu answers, Mind Check (FOMO/panic warnings), honest design (no buy/sell signals; backtesting showed simple patterns do not beat the baseline)
+- [x] Model evaluation done: intent CV 0.89 (macro F1 0.89), emotion CV 0.64 (macro F1 0.64); see metrics_results.txt
+- [ ] Course checklist still to do: 3-slide presentation, 5-page documentation, poster with QR code, 1 to 2 minute promo video, 4 social pages (30 followers each), submission document with all links
+- [ ] Optional: more emotion training sentences (calm and revenge are confused), Gemini assistant
