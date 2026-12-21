@@ -1,0 +1,99 @@
+﻿======================================================================
+INTENT MODEL (Ask)
+======================================================================
+Training sentences: 216, labels: 10
+
+[5-fold cross-validation] accuracy: 0.89
+              precision    recall  f1-score   support
+
+      advice       0.81      1.00      0.90        22
+        help       1.00      0.80      0.89        20
+       learn       0.84      0.75      0.79        28
+      levels       1.00      1.00      1.00        20
+        macd       0.90      0.90      0.90        20
+     pattern       0.86      0.95      0.90        20
+        risk       0.90      0.86      0.88        22
+         rsi       0.91      1.00      0.95        20
+     summary       0.89      0.77      0.83        22
+       trend       0.83      0.91      0.87        22
+
+    accuracy                           0.89       216
+   macro avg       0.90      0.89      0.89       216
+weighted avg       0.89      0.89      0.89       216
+
+Confusion matrix (rows = true label, columns = predicted):
+         advice  help  learn  levels  macd  pattern  risk  rsi  summary  trend
+advice       22     0      0       0     0        0     0    0        0      0
+help          3    16      1       0     0        0     0    0        0      0
+learn         0     0     21       0     0        3     2    2        0      0
+levels        0     0      0      20     0        0     0    0        0      0
+macd          0     0      0       0    18        0     0    0        1      1
+pattern       0     0      1       0     0       19     0    0        0      0
+risk          2     0      0       0     0        0    19    0        0      1
+rsi           0     0      0       0     0        0     0   20        0      0
+summary       0     0      2       0     1        0     0    0       17      2
+trend         0     0      0       0     1        0     0    0        1     20
+
+[Held-out test] 29/32 correct (0.91)
+              precision    recall  f1-score   support
+
+      advice       1.00      1.00      1.00         4
+        help       1.00      0.50      0.67         2
+       learn       1.00      1.00      1.00         4
+      levels       1.00      0.75      0.86         4
+        macd       1.00      1.00      1.00         4
+     pattern       1.00      1.00      1.00         2
+        risk       1.00      1.00      1.00         4
+         rsi       1.00      1.00      1.00         2
+     summary       1.00      0.50      0.67         2
+       trend       1.00      1.00      1.00         4
+
+   micro avg       1.00      0.91      0.95        32
+   macro avg       1.00      0.88      0.92        32
+weighted avg       1.00      0.91      0.94        32
+
+  WRONG: 'stop loss kis jagah lagaun' -> unknown, correct was: levels
+  WRONG: 'salam kya hal hai' -> unknown, correct was: help
+  WRONG: 'give me the whole picture of bitcoin' -> unknown, correct was: summary
+
+======================================================================
+EMOTION MODEL (Mind Check)
+======================================================================
+Training sentences: 120, labels: 5
+
+[5-fold cross-validation] accuracy: 0.64
+                precision    recall  f1-score   support
+
+          calm       0.65      0.54      0.59        24
+          fomo       0.66      0.79      0.72        24
+overconfidence       0.67      0.58      0.62        24
+         panic       0.67      0.75      0.71        24
+       revenge       0.57      0.54      0.55        24
+
+      accuracy                           0.64       120
+     macro avg       0.64      0.64      0.64       120
+  weighted avg       0.64      0.64      0.64       120
+
+Confusion matrix (rows = true label, columns = predicted):
+                calm  fomo  overconfidence  panic  revenge
+calm              13     1               2      2        6
+fomo               2    19               0      3        0
+overconfidence     0     4              14      3        3
+panic              0     3               2     18        1
+revenge            5     2               3      1       13
+
+[Held-out test] 24/25 correct (0.96)
+                precision    recall  f1-score   support
+
+          calm       1.00      1.00      1.00         5
+          fomo       1.00      0.80      0.89         5
+overconfidence       1.00      1.00      1.00         5
+         panic       0.83      1.00      0.91         5
+       revenge       1.00      1.00      1.00         5
+
+      accuracy                           0.96        25
+     macro avg       0.97      0.96      0.96        25
+  weighted avg       0.97      0.96      0.96        25
+
+  WRONG: 'price udd rahi hai peeche reh jaunga' -> panic, correct was: fomo
+
