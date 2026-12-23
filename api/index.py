@@ -2,9 +2,11 @@ import json
 from pathlib import Path
 
 import httpx
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
 
+from api.ai_chat import ask_ai, allowed, fallback, MAX_CHARS
 from api.binance import BASE_URLS, get_candles
 from api.chat import answer
 from api.emotion import check_mind
@@ -16,6 +18,13 @@ from api.risk import calc_risk
 app = FastAPI(title="Lumen")
 
 PUBLIC_DIR = Path(__file__).resolve().parent.parent / "public"
+
+
+class AiRequest(BaseModel):
+    message: str
+    symbol: str = "BTCUSDT"
+    interval: str = "1h"
+    history: list = []
 
 
 @app.get("/api/hello")
@@ -84,6 +93,21 @@ def ask(q: str, symbol: str = "BTCUSDT", interval: str = "1h"):
 @app.get("/api/emotion")
 def emotion(text: str):
     return check_mind(text)
+
+
+@app.post("/api/ai")
+def ai(req: AiRequest, request: Request):
+    message = req.message.strip()[:MAX_CHARS]
+    if not message:
+        raise HTTPException(status_code=400, detail="Empty message")
+    symbol = req.symbol.upper()
+    forwarded = request.headers.get("x-forwarded-for", "")
+    ip = forwarded.split(",")[0].strip() or (request.client.host if request.client else "unknown")
+    if not allowed(ip):
+        out = fallback(message, symbol, req.interval)
+        out["notice"] = "Hourly AI limit reached. Answered by the built-in rule-based assistant."
+        return out
+    return ask_ai(message, symbol, req.interval, req.history)
 
 
 # Local par public folder ke pages serve hote hain. Vercel par ye folder function mein

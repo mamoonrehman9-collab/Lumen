@@ -1,14 +1,245 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lumen - Assistant</title>
-<link rel="stylesheet" href="style.css"><link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+<title>Lumen - AI Assistant</title>
+
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+
+<style>
+.chat-box {
+  min-height: 220px;
+  max-height: 450px;
+  overflow-y: auto;
+  padding: 14px;
+  background: #101522;
+  border-radius: 12px;
+  margin: 14px 0;
+}
+
+.chat-message {
+  max-width: 90%;
+  padding: 12px 15px;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.user-message {
+  margin-left: auto;
+  background: #243b68;
+  color: white;
+}
+
+.ai-message {
+  margin-right: auto;
+  background: #20283a;
+  color: #d5dced;
+}
+
+.chat-label {
+  font-size: 11px;
+  opacity: .7;
+  margin-bottom: 5px;
+}
+
+.chat-input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.chat-input-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.result-box {
+  margin-top: 12px;
+  padding: 14px;
+  background: #101522;
+  border-radius: 10px;
+  color: #d5dced;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.status-text {
+  color: #8b93ad;
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+.mind-result {
+  --mind-color: #8b93ad;
+  margin-top: 16px;
+  padding: 22px;
+  background: linear-gradient(145deg,#151e30,#0e1427);
+  border: 1px solid #303d55;
+  border-left: 4px solid var(--mind-color);
+  border-radius: 16px;
+  box-shadow: 0 10px 35px rgba(0,0,0,.2);
+  animation: mindAppear .35s ease;
+}
+
+@keyframes mindAppear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.mind-result-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #30394d;
+}
+
+.mind-section-label {
+  color: #8b93ad;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+
+.mind-emotion {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 15px;
+  border-radius: 30px;
+  font-size: 17px;
+  font-weight: 800;
+  background: rgba(255,255,255,.05);
+  border: 1px solid var(--mind-color);
+  color: var(--mind-color);
+}
+
+.mind-confidence {
+  min-width: 120px;
+  text-align: right;
+}
+
+.mind-confidence-value {
+  font-size: 26px;
+  font-weight: 800;
+  color: #e6e9f2;
+}
+
+.mind-progress {
+  height: 9px;
+  width: 100%;
+  margin-top: 14px;
+  background: #293247;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.mind-progress-fill {
+  height: 100%;
+  width: var(--confidence-width,0%);
+  background: var(--mind-color);
+  border-radius: 20px;
+  transition: width .7s ease;
+}
+
+.mind-section {
+  margin-top: 20px;
+}
+
+.mind-section p {
+  color: #d5dced;
+  font-size: 14px;
+  line-height: 1.8;
+  margin: 7px 0;
+}
+
+.mind-tips {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+
+.mind-tips li {
+  position: relative;
+  margin: 9px 0;
+  padding: 12px 13px 12px 38px;
+  background: rgba(255,255,255,.035);
+  border: 1px solid #30394d;
+  border-radius: 10px;
+  color: #d5dced;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.mind-tips li:before {
+  content: "✓";
+  position: absolute;
+  left: 14px;
+  color: #26d98b;
+  font-weight: 800;
+}
+
+.mind-disclaimer {
+  margin-top: 20px;
+  padding: 14px;
+  border-radius: 10px;
+  background: rgba(139,147,173,.08);
+  border: 1px solid #30394d;
+  color: #aab2c5;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.quick-result {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media(max-width:600px) {
+  .chat-input-row {
+    flex-wrap: wrap;
+  }
+
+  .chat-input-row input {
+    width: 100%;
+  }
+
+  .mind-result {
+    padding: 15px;
+  }
+
+  .mind-confidence {
+    text-align: left;
+  }
+}
+</style>
 </head>
+
 <body>
+
 <nav class="nav">
-    <a class="brand" href="index.html"><img src="logo.svg" alt="Lumen" style="height:36px;display:block;"></a>
+  <a class="brand" href="index.html">
+    <img src="logo.svg" alt="Lumen"
+         style="height:36px;display:block;">
+  </a>
+
   <div class="links">
     <a href="index.html">Home</a>
     <a href="dashboard.html">Dashboard</a>
@@ -18,131 +249,755 @@
 </nav>
 
 <main class="page">
-  <h2 class="page-title">Assistant</h2>
+
+<h2 class="page-title">Lumen AI Assistant</h2>
+
+<div class="toolbar">
+
+  <select id="lang">
+    <option value="both">English + Roman Urdu</option>
+    <option value="en">English</option>
+    <option value="ur">Roman Urdu</option>
+  </select>
+
+  <span class="muted">Coin:</span>
+
+  <select id="symbol">
+    <option>BTCUSDT</option>
+    <option>ETHUSDT</option>
+    <option>SOLUSDT</option>
+    <option>BNBUSDT</option>
+  </select>
+
+  <select id="interval">
+    <option>1m</option>
+    <option>15m</option>
+    <option selected>1h</option>
+    <option>4h</option>
+    <option>1d</option>
+  </select>
+
+</div>
+
+<!-- AI CHAT -->
+
+<div class="card glow">
+
+  <h3>Ask Lumen AI</h3>
+
+  <div class="muted">
+    Your personal AI assistant for crypto education,
+    indicators and market understanding.
+  </div>
+
+  <div id="chatBox" class="chat-box" aria-live="polite">
+
+    <div class="chat-message ai-message">
+      <div class="chat-label">Lumen AI</div>
+      Assalam-o-Alaikum! I am Lumen AI.
+      Ask me about trading and market analysis.
+    </div>
+
+  </div>
+
+  <div class="chat-input-row">
+
+    <input id="askInput"
+           maxlength="1000"
+           placeholder="Ask Lumen something...">
+
+    <button id="askBtn">Send</button>
+
+  </div>
+
+  <div id="chatStatus" class="status-text">
+    Ready.
+  </div>
+
+  <button id="clearChatBtn" style="margin-top:10px;">
+    Clear Chat
+  </button>
+
+</div>
+
+<!-- QUICK MARKET ANALYSIS -->
+
+<div class="card glow">
+
+  <h3>Quick Market Analysis</h3>
+
+  <div class="muted">
+    Analyze the selected coin, timeframe, indicators
+    and market risk using Lumen AI.
+  </div>
+
+  <div class="toolbar" style="margin-top:12px;">
+
+    <input id="quickInput"
+           style="flex:1;"
+           maxlength="1000"
+           placeholder="e.g. BTC ka current market analysis karo">
+
+    <button id="quickBtn">Analyze</button>
+
+  </div>
+
+  <div id="askOut"></div>
+
+</div>
+
+<!-- MIND CHECK -->
+
+<div class="card glow">
+
+  <h3>Mind Check</h3>
+
+  <div class="muted" style="margin-bottom:12px;">
+    Check your trading psychology before taking a trade.
+    Write what you are thinking right now.
+    <br>
+    Trade lene se pehle apni feelings check karo.
+  </div>
+
   <div class="toolbar">
-    <select id="lang">
-      <option value="both">English + Roman Urdu</option>
-      <option value="en">English</option>
-      <option value="ur">Roman Urdu</option>
-    </select>
-    <span class="muted">Default coin / timeframe for questions:</span>
-    <select id="symbol">
-      <option>BTCUSDT</option><option>ETHUSDT</option><option>SOLUSDT</option><option>BNBUSDT</option>
-    </select>
-    <select id="interval">
-      <option>1m</option><option>15m</option><option selected>1h</option><option>4h</option><option>1d</option>
-    </select>
+
+    <input id="mindInput"
+           maxlength="1000"
+           style="flex:1;"
+           placeholder="e.g. Sab profit kama rahe hain, main bhi buy karun?">
+
+    <button id="mindBtn">Check Mind</button>
+
   </div>
 
-  <div class="card glow">
-    <h3>Ask Lumen (English or Roman Urdu)</h3>
-    <div class="toolbar" style="flex-wrap:nowrap;">
-      <input id="askInput" style="flex:1;" placeholder="e.g. btc ka risk kya hai / what is the risk of btc">
-      <button id="askBtn">Ask</button>
-    </div>
-    <div id="askOut"></div>
-  </div>
+  <div id="mindOut" aria-live="polite"></div>
 
-  <div class="card glow">
-    <h3>Mind Check (before you trade) / Trade se pehle apni soch jaanchein</h3>
-    <div class="muted" style="margin-bottom:8px;">Write what you are thinking right now, in English or Roman Urdu. / Jo abhi soch rahe ho wo English ya Roman Urdu mein likho.</div>
-    <div class="toolbar" style="flex-wrap:nowrap;">
-      <input id="mindInput" style="flex:1;" placeholder="e.g. everyone is earning, i should buy too / sab kama rahe hain main bhi buy karun">
-      <button id="mindBtn">Check</button>
-    </div>
-    <div id="mindOut"></div>
-  </div>
+</div>
 
-  <div class="small" style="margin-top:20px;">Not financial advice. / Ye financial advice nahi hai.</div>
+<div class="small" style="margin-top:20px;">
+  Lumen AI provides educational information only.
+  Not financial advice.
+</div>
+
 </main>
 
 <script>
-  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
-  let lastAsk = null, lastMind = null;
+"use strict";
 
-  const langSel = document.getElementById("lang");
-  try { langSel.value = localStorage.getItem("Lumen_lang") || "both"; } catch (e) {}
+const $ = id => document.getElementById(id);
 
-  function tx(o) {
-    const lang = langSel.value;
-    if (lang === "en") return esc(o.en);
-    if (lang === "ur") return esc(o.ur);
-    return esc(o.en) + `<br><span style="color:#8b93ad;">${esc(o.ur)}</span>`;
+const esc = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;"
+}[ch]));
+
+const langSel = $("lang");
+
+// LANGUAGE SETTINGS
+
+try {
+  langSel.value = localStorage.getItem("Lumen_lang") || "both";
+} catch(e) {}
+
+langSel.addEventListener("change", () => {
+  try {
+    localStorage.setItem("Lumen_lang", langSel.value);
+  } catch(e) {}
+});
+
+function languageInstruction() {
+  if (langSel.value === "en") {
+    return "Reply in English.";
   }
 
-  function renderAsk() {
-    if (!lastAsk) return;
-    const a = lastAsk;
-    document.getElementById("askOut").innerHTML = `
-      <div style="margin-top:12px;">
-        <div class="small" style="margin-bottom:6px;">
-          Intent: ${esc(a.intent)} | Confidence: ${(a.confidence * 100).toFixed(0)}% | ${esc(a.symbol)} ${esc(a.interval)}
-        </div>
-        <ul style="padding-left:20px;color:#b8bfd6;font-size:14px;line-height:1.6;margin:0;">
-          ${a.lines.map(l => `<li style="margin-bottom:6px;">${tx(l)}</li>`).join("")}
-        </ul>
-        <div class="small" style="margin-top:8px;">${tx(a.disclaimer)}</div>
-      </div>`;
+  if (langSel.value === "ur") {
+    return "Reply in Roman Urdu.";
   }
 
-  function renderMind() {
-    if (!lastMind) return;
-    const m = lastMind;
-    const colors = { fomo: "#ffd166", revenge: "#ff5b6e", panic: "#ff5b6e", overconfidence: "#ffd166", calm: "#26d98b", unclear: "#8b93ad" };
-    const c = colors[m.label] || "#8b93ad";
-    document.getElementById("mindOut").innerHTML = `
-      <div style="margin-top:12px;border-left:4px solid ${c};padding-left:14px;">
-        <div style="color:${c};font-weight:bold;margin-bottom:6px;">${tx(m.title)}</div>
-        <div class="small" style="margin-bottom:6px;">Confidence / Yaqeen: ${(m.confidence * 100).toFixed(0)}%</div>
-        <div style="margin-bottom:8px;">${tx(m.message)}</div>
-        <ul style="padding-left:20px;color:#b8bfd6;font-size:14px;line-height:1.6;margin:0;">
-          ${m.tips.map(tip => `<li style="margin-bottom:6px;">${tx(tip)}</li>`).join("")}
-        </ul>
-        <div class="small" style="margin-top:8px;">${tx(m.disclaimer)}</div>
-      </div>`;
-  }
+  return "Reply in the same language as the user.";
+}
 
-  langSel.addEventListener("change", () => {
-    try { localStorage.setItem("Lumen_lang", langSel.value); } catch (e) {}
-    renderAsk(); renderMind();
+function selectedMarket() {
+  return {
+    symbol: $("symbol").value,
+    interval: $("interval").value
+  };
+}
+
+// API REQUEST
+
+async function requestLumen(message, history = []) {
+
+  const market = selectedMarket();
+
+  const response = await fetch("/api/ai", {
+    method: "POST",
+
+    headers: {
+      "Content-Type": "application/json"
+    },
+
+    body: JSON.stringify({
+      message: languageInstruction() + "\n\n" + message,
+      symbol: market.symbol,
+      interval: market.interval,
+      history: history
+    })
   });
 
-  async function askLumen() {
-    const q = document.getElementById("askInput").value.trim();
-    const out = document.getElementById("askOut");
-    if (!q) return;
-    out.textContent = "Thinking... / Soch raha hun...";
-    try {
-      const sym = document.getElementById("symbol").value;
-      const itv = document.getElementById("interval").value;
-      const res = await fetch(`/api/ask?q=${encodeURIComponent(q)}&symbol=${sym}&interval=${itv}`);
-      if (!res.ok) throw new Error("Server error / Server mein masla");
-      lastAsk = await res.json();
-      renderAsk();
-    } catch (e) {
-      out.textContent = "Problem / Masla: " + e.message;
+  if (!response.ok) {
+    throw new Error("Server error: " + response.status);
+  }
+
+  const data = await response.json();
+
+  if (!data.reply && !data.response) {
+    throw new Error("AI response not received.");
+  }
+
+  return data;
+}
+
+// CHAT
+
+let sending = false;
+let chatHistory = [];
+
+function addMessage(role, message) {
+
+  const box = $("chatBox");
+  const div = document.createElement("div");
+
+  div.className = "chat-message " +
+    (role === "user" ? "user-message" : "ai-message");
+
+  const label = document.createElement("div");
+  label.className = "chat-label";
+  label.textContent = role === "user" ? "You" : "Lumen AI";
+
+  const content = document.createElement("div");
+  content.textContent = message;
+
+  div.appendChild(label);
+  div.appendChild(content);
+
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+async function askLumen() {
+
+  if (sending) return;
+
+  const question = $("askInput").value.trim();
+
+  if (!question) return;
+
+  sending = true;
+  $("askBtn").disabled = true;
+
+  addMessage("user", question);
+
+  $("askInput").value = "";
+  $("chatStatus").textContent = "Lumen AI is thinking...";
+
+  const loading = document.createElement("div");
+  loading.className = "chat-message ai-message";
+  loading.textContent = "Thinking...";
+
+  $("chatBox").appendChild(loading);
+
+  try {
+
+    const data = await requestLumen(
+      question,
+      chatHistory.slice(-6)
+    );
+
+    loading.remove();
+
+    const reply = data.reply || data.response;
+
+    addMessage("ai", reply);
+
+    chatHistory.push(
+      { role: "user", content: question },
+      { role: "assistant", content: reply }
+    );
+
+    chatHistory = chatHistory.slice(-6);
+
+    const market = selectedMarket();
+
+    $("chatStatus").textContent =
+      "Mode: " + (data.mode || "assistant") +
+      " | " + market.symbol +
+      " | " + market.interval;
+
+  } catch(e) {
+
+    loading.remove();
+
+    addMessage("ai", "Problem: " + e.message);
+
+    $("chatStatus").textContent = "Connection problem.";
+
+  } finally {
+
+    sending = false;
+    $("askBtn").disabled = false;
+    $("askInput").focus();
+
+  }
+}
+
+$("askBtn").addEventListener("click", askLumen);
+
+$("askInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") askLumen();
+});
+
+$("clearChatBtn").addEventListener("click", () => {
+
+  chatHistory = [];
+
+  $("chatBox").innerHTML = "";
+
+  addMessage("ai", "Chat cleared. How can I help you?");
+
+  $("chatStatus").textContent = "Ready.";
+
+});
+
+// QUICK MARKET ANALYSIS
+
+async function quickAnalysis() {
+
+  const question = $("quickInput").value.trim();
+  const out = $("askOut");
+
+  if (!question) return;
+
+  const button = $("quickBtn");
+
+  button.disabled = true;
+  button.textContent = "Analyzing...";
+
+  out.textContent = "Lumen AI is analyzing market data...";
+
+  try {
+
+    const prompt =
+      "QUICK MARKET ANALYSIS TASK:\n" +
+      "Analyze the selected coin and timeframe using the LIVE DATA supplied in your system context. " +
+      "Explain trend, indicators, candle patterns, support, resistance and risk. " +
+      "Do not invent missing data. Do not tell the user to buy or sell. " +
+      "User's question: " + question;
+
+    const data = await requestLumen(prompt);
+
+    out.innerHTML = "";
+
+    const result = document.createElement("div");
+    result.className = "result-box quick-result";
+    result.textContent = data.reply || data.response;
+
+    out.appendChild(result);
+
+    const status = document.createElement("div");
+    status.className = "status-text";
+    status.textContent = "Mode: " + (data.mode || "assistant");
+
+    out.appendChild(status);
+
+  } catch(e) {
+
+    out.textContent = "Problem: " + e.message;
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = "Analyze";
+
+  }
+}
+
+$("quickBtn").addEventListener("click", quickAnalysis);
+
+$("quickInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") quickAnalysis();
+});
+
+// MIND CHECK
+
+let mindSending = false;
+
+const mindColors = {
+  fomo: "#ffd166",
+  revenge: "#ff5b6e",
+  panic: "#ff5b6e",
+  overconfidence: "#ffd166",
+  calm: "#26d98b",
+  unclear: "#8b93ad"
+};
+
+const mindNames = {
+  fomo: "FOMO",
+  revenge: "Revenge Trading",
+  panic: "Panic",
+  overconfidence: "Overconfidence",
+  calm: "Calm",
+  unclear: "Unclear"
+};
+
+function getMindLabel(value) {
+
+  const v = String(value || "").toLowerCase();
+
+  if (v.includes("fomo") || v.includes("fear of missing")) {
+    return "fomo";
+  }
+
+  if (v.includes("revenge")) return "revenge";
+
+  if (v.includes("panic")) return "panic";
+
+  if (v.includes("overconfidence") ||
+      v.includes("over-confident")) {
+    return "overconfidence";
+  }
+
+  if (v.includes("calm") || v.includes("planned")) {
+    return "calm";
+  }
+
+  return "unclear";
+}
+
+// PARSE AI RESPONSE
+
+function parseMindResponse(raw) {
+
+  const text = String(raw || "").trim();
+
+  const emotionMatch = text.match(
+    /(?:Emotion|Detected emotion)\s*[:\-*]*\s*(FOMO|Revenge(?: trading)?|Panic|Overconfidence|Calm|Unclear)/i
+  );
+
+  let detected = emotionMatch ? emotionMatch[1] : "";
+
+  if (!detected) {
+
+    const patterns = [
+      ["fomo", /\bFOMO\b|fear of missing out/i],
+      ["revenge", /revenge(?: trading)?/i],
+      ["panic", /\bpanic\b/i],
+      ["overconfidence", /overconfidence|over-confident/i],
+      ["calm", /\bcalm\b|planned thinking/i]
+    ];
+
+    for (const [label, pattern] of patterns) {
+      if (pattern.test(text)) {
+        detected = label;
+        break;
+      }
     }
   }
 
-  async function checkMind() {
-    const text = document.getElementById("mindInput").value.trim();
-    const out = document.getElementById("mindOut");
-    if (!text) return;
-    out.textContent = "Thinking... / Soch raha hun...";
-    try {
-      const res = await fetch(`/api/emotion?text=${encodeURIComponent(text)}`);
-      if (!res.ok) throw new Error("Server error / Server mein masla");
-      lastMind = await res.json();
-      renderMind();
-    } catch (e) {
-      out.textContent = "Problem / Masla: " + e.message;
-    }
+  const confidenceMatch = text.match(
+    /(?:Confidence|Certainty)\s*[:\-*]*\s*(\d{1,3})\s*%/i
+  ) || text.match(/\b(\d{1,3})\s*%/);
+
+  const whyMatch = text.match(
+    /(?:Why|Reason|Signs|Explanation)\s*[:\-*]*\s*([\s\S]*?)(?=\n\s*(?:Suggestions|Safe suggestions|Practical suggestions|Tips|Disclaimer)\s*[:\-*]*|\s*$)/i
+  );
+
+  const tipsMatch = text.match(
+    /(?:Suggestions|Safe suggestions|Practical suggestions|Tips)\s*[:\-*]*\s*([\s\S]*?)(?=\n\s*Disclaimer\s*[:\-*]*|$)/i
+  );
+
+  const tips = tipsMatch
+    ? tipsMatch[1]
+        .split(/\n/)
+        .map(line =>
+          line.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, "").trim()
+        )
+        .filter(Boolean)
+        .slice(0, 3)
+    : [];
+
+  let why = whyMatch ? whyMatch[1].trim() : "";
+
+  if (!why) {
+    why = text
+      .replace(/(?:Emotion|Detected emotion)\s*[:\-*]*\s*.*(?:\n|$)/i, "")
+      .replace(/(?:Confidence|Certainty)\s*[:\-*]*\s*\d{1,3}\s*%?/i, "")
+      .replace(/(?:Suggestions|Safe suggestions|Practical suggestions|Tips)\s*[:\-*]*[\s\S]*$/i, "")
+      .replace(/Disclaimer\s*[:\-*]*[\s\S]*$/i, "")
+      .trim();
   }
 
-  document.getElementById("askBtn").addEventListener("click", askLumen);
-  document.getElementById("askInput").addEventListener("keydown", e => { if (e.key === "Enter") askLumen(); });
-  document.getElementById("mindBtn").addEventListener("click", checkMind);
-  document.getElementById("mindInput").addEventListener("keydown", e => { if (e.key === "Enter") checkMind(); });
+  const label = getMindLabel(detected);
+
+  return {
+    label,
+    labelText: mindNames[label],
+    confidence: confidenceMatch
+      ? Math.min(100, Number(confidenceMatch[1]))
+      : null,
+    why: why || "No explanation returned.",
+    tips,
+    raw: text
+  };
+}
+
+// RENDER PROFESSIONAL RESULT
+
+function renderMindResult(result, sourceLabel) {
+
+  const label = mindNames[result.label]
+    ? result.label
+    : "unclear";
+
+  const color = mindColors[label];
+
+  const confidence = result.confidence === null
+    ? null
+    : Math.max(0, Math.min(100, Number(result.confidence)));
+
+  const confidenceText = confidence === null
+    ? "N/A"
+    : confidence + "%";
+
+  const tipsHtml = (result.tips || []).length
+    ? `<ul class="mind-tips">
+        ${result.tips.map(t => `<li>${esc(t)}</li>`).join("")}
+       </ul>`
+    : `<p>No separate suggestions were returned.</p>`;
+
+  $("mindOut").innerHTML = `
+
+    <div class="mind-result"
+         style="--mind-color:${color};
+                --confidence-width:${confidence ?? 0}%">
+
+      <div class="mind-result-top">
+
+        <div>
+          <div class="mind-section-label">
+            Detected Emotion
+          </div>
+
+          <div class="mind-emotion">
+            <span>●</span>
+            ${esc(result.labelText || mindNames[label])}
+          </div>
+        </div>
+
+        <div class="mind-confidence">
+
+          <div class="mind-section-label">
+            AI Confidence
+          </div>
+
+          <div class="mind-confidence-value">
+            ${confidenceText}
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="mind-progress">
+        <div class="mind-progress-fill"></div>
+      </div>
+
+      <div class="mind-section">
+
+        <div class="mind-section-label">
+          Why this was identified
+        </div>
+
+        <p>${esc(result.why)}</p>
+
+      </div>
+
+      <div class="mind-section">
+
+        <div class="mind-section-label">
+          Practical Suggestions
+        </div>
+
+        ${tipsHtml}
+
+      </div>
+
+      <div class="mind-disclaimer">
+
+        <strong>Important:</strong><br>
+
+        Confidence is an AI estimate, not a verified measurement.
+        Pause and follow your pre-set risk rules.
+        This is not a buy/sell signal or financial advice.
+
+      </div>
+
+      <div class="status-text">
+        ${esc(sourceLabel || "Lumen Mind Check")}
+      </div>
+
+    </div>
+  `;
+}
+
+// LOCAL ML BACKUP
+
+function renderOldMind(m) {
+
+  const titleLang = langSel.value === "en" ? "en" : "ur";
+
+  const label = getMindLabel(m.label);
+
+  const tips = (m.tips || []).map(t =>
+    typeof t === "string"
+      ? t
+      : (t[titleLang] || t.en || "")
+  ).filter(Boolean);
+
+  const confidence = Number(m.confidence);
+
+  renderMindResult({
+
+    label,
+
+    labelText:
+      (m.title && (m.title[titleLang] || m.title.en)) ||
+      mindNames[label],
+
+    confidence: Number.isFinite(confidence)
+      ? Math.round(confidence <= 1 ? confidence * 100 : confidence)
+      : null,
+
+    why:
+      (m.message && (m.message[titleLang] || m.message.en)) ||
+      "",
+
+    tips,
+
+    raw: ""
+
+  }, "Using built-in local Mind Check backup.");
+
+}
+
+// MAIN MIND CHECK
+
+async function checkMind() {
+
+  if (mindSending) return;
+
+  const thought = $("mindInput").value.trim();
+  const out = $("mindOut");
+
+  if (!thought) {
+    out.textContent =
+      "Please write what you are thinking before trading.";
+
+    $("mindInput").focus();
+    return;
+  }
+
+  mindSending = true;
+
+  $("mindBtn").disabled = true;
+  $("mindBtn").textContent = "Checking...";
+
+  out.textContent =
+    "Lumen AI is checking your trading psychology...";
+
+  try {
+
+    const prompt =
+      "MIND CHECK TASK:\n" +
+
+      "Analyze only the actual emotion expressed in the user's message. " +
+
+      "Choose exactly one primary label: FOMO, Revenge, Panic, Overconfidence, Calm, or Unclear. " +
+
+      "Return these exact headings on separate lines:\n" +
+
+      "Emotion: [one label]\n" +
+      "Confidence: [0-100]%\n" +
+      "Why: [explain using the user's actual words]\n" +
+      "Suggestions:\n" +
+      "- [practical safe suggestion]\n" +
+      "- [practical safe suggestion]\n" +
+      "- [optional third suggestion]\n\n" +
+
+      "Keep explanation and suggestions in the user's language. " +
+
+      "Confidence is only a rough model estimate, not a calibrated probability. " +
+
+      "If evidence is insufficient, choose Unclear. " +
+
+      "Do not diagnose mental health conditions. " +
+      "Do not tell the user to buy or sell. " +
+
+      "\nUSER'S ACTUAL THOUGHT:\n" + thought;
+
+    const data = await requestLumen(prompt);
+
+    if (data.mode === "ai") {
+
+      const parsed = parseMindResponse(
+        data.reply || data.response || ""
+      );
+
+      renderMindResult(
+        parsed,
+        "Analyzed by Lumen AI."
+      );
+
+    } else {
+
+      const response = await fetch(
+        "/api/emotion?text=" + encodeURIComponent(thought)
+      );
+
+      if (!response.ok) {
+        throw new Error("Mind Check backup unavailable.");
+      }
+
+      const oldResult = await response.json();
+
+      renderOldMind(oldResult);
+
+    }
+
+  } catch(e) {
+
+    out.textContent = "Problem: " + e.message;
+
+  } finally {
+
+    mindSending = false;
+
+    $("mindBtn").disabled = false;
+    $("mindBtn").textContent = "Check Mind";
+
+  }
+}
+
+$("mindBtn").addEventListener("click", checkMind);
+
+$("mindInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") checkMind();
+});
+
 </script>
+
 </body>
 </html>
